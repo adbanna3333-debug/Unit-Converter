@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Unit Converter</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:20px;background:#f7fafc;color:#0f172a}
+  .card{max-width:720px;margin:0 auto;background:white;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+  h1{margin:0 0 10px;font-size:20px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  label{display:block;margin-top:10px;font-size:14px}
+  input,select,button{padding:8px;border-radius:8px;border:1px solid #e6edf3}
+  input,select{min-width:160px}
+  button{cursor:pointer;background:#0ea5a4;color:white;border:0}
+  .result{margin-top:12px;padding:12px;background:#eef2ff;border-radius:8px}
+  .small{font-size:13px;color:#334155;margin-top:8px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Unit Converter</h1>
+    <div class="small">Length (m ↔ km), Weight (kg ↔ lb), Temperature (°C ↔ °F). Uses fixed rates.</div>
+
+    <label>Amount
+      <input id="amount" type="number" step="any" value="1">
+    </label>
+
+    <label>Conversion
+      <select id="conversion">
+        <optgroup label="Length">
+          <option value="km_to_m">Kilometres → Metres</option>
+          <option value="m_to_km">Metres → Kilometres</option>
+        </optgroup>
+        <optgroup label="Weight">
+          <option value="kg_to_lb">Kilograms → Pounds</option>
+          <option value="lb_to_kg">Pounds → Kilograms</option>
+        </optgroup>
+        <optgroup label="Temperature">
+          <option value="c_to_f">Celsius → Fahrenheit</option>
+          <option value="f_to_c">Fahrenheit → Celsius</option>
+        </optgroup>
+      </select>
+    </label>
+
+    <div class="row" style="margin-top:12px">
+      <button id="convertBtn">Convert</button>
+      <button id="clearBtn" style="background:#64748b">Clear</button>
+      <button id="copyBtn" style="background:#2563eb">Copy result</button>
+    </div>
+
+    <div class="result" id="result">Result will appear here.</div>
+
+    <div class="small" style="margin-top:10px;">
+      Fixed rules: 1 km = 1000 m; 1 kg = 2.2046226218 lb; °F = °C × 9/5 + 32.
+    </div>
+  </div>
+
+<script>
+  const amountEl = document.getElementById('amount');
+  const conversionEl = document.getElementById('conversion');
+  const resultEl = document.getElementById('result');
+  const convertBtn = document.getElementById('convertBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const copyBtn = document.getElementById('copyBtn');
+
+  function round(v){ return Math.round(v * 10000) / 10000; }
+
+  function convert(){
+    const a = parseFloat(amountEl.value) || 0;
+    const mode = conversionEl.value;
+    let out = '';
+    if (mode === 'km_to_m'){
+      out = `${a} km = ${round(a * 1000)} m`;
+    } else if (mode === 'm_to_km'){
+      out = `${a} m = ${round(a * 0.001)} km`;
+    } else if (mode === 'kg_to_lb'){
+      out = `${a} kg = ${round(a * 2.2046226218)} lb`;
+    } else if (mode === 'lb_to_kg'){
+      out = `${a} lb = ${round(a * 0.45359237)} kg`;
+    } else if (mode === 'c_to_f'){
+      out = `${a} °C = ${round((a * 9/5) + 32)} °F`;
+    } else if (mode === 'f_to_c'){
+      out = `${a} °F = ${round((a - 32) * 5/9)} °C`;
+    }
+    resultEl.textContent = out;
+  }
+
+  convertBtn.addEventListener('click', convert);
+  clearBtn.addEventListener('click', ()=>{ amountEl.value=''; resultEl.textContent='Result will appear here.'; });
+  copyBtn.addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(resultEl.textContent);
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(()=> copyBtn.textContent = 'Copy result', 1200);
+    }catch(e){
+      alert('Copy failed. Select and copy manually.');
+    }
+  });
+
+  // Allow Enter key to convert
+  amountEl.addEventListener('keyup', (e)=>{ if (e.key === 'Enter') convert(); });
+</script>
+</body>
+</html>
